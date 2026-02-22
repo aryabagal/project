@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mauli Enterprises – Customer Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy:    #0B1F4B;
+            --navy2:   #112660;
+            --blue:    #1A45A7;
+            --blue-lt: #2E5FD9;
+            --accent:  #0EA5E9;
+            --bg:      #F0F4FA;
+            --bg2:     #E6EDF8;
+            --white:   #FFFFFF;
+            --text:    #0B1F4B;
+            --muted:   #5A6A8A;
+            --border:  #D0DCF0;
+            --green:   #0D9E6E;
+            --red:     #DC2626;
+            --orange:  #D97706;
+            --shadow:  0 2px 16px rgba(11,31,75,0.10);
+            --shadow2: 0 8px 32px rgba(11,31,75,0.13);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* --- Header & Layout --- */
+        header {
+            background: linear-gradient(100deg, var(--navy) 0%, var(--navy2) 60%, var(--blue) 100%);
+            padding: 0 40px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky; top:0; z-index:200;
+            box-shadow: 0 2px 20px rgba(11,31,75,0.35);
+        }
+
+        .logo { display:flex; align-items:center; gap:14px; }
+        .logo-icon {
+            width:42px; height:42px;
+            background: linear-gradient(135deg, var(--accent), #38BDF8);
+            border-radius:10px;
+            display:flex; align-items:center; justify-content:center;
+            font-family:'Sora',sans-serif;
+            font-size:18px; font-weight:800; color:#fff;
+        }
+
+        .logo-text h1 { font-family:'Sora',sans-serif; font-size:1.1rem; font-weight:800; color:#fff; }
+        .logo-text p { font-size:0.6rem; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:1.5px; }
+
+        .stats-bar { display:flex; gap:8px; }
+        .stat-pill {
+            display:flex; align-items:center; gap:8px;
+            background:rgba(255,255,255,0.09);
+            border:1px solid rgba(255,255,255,0.13);
+            border-radius:10px; padding:8px 16px;
+        }
+        .stat-n { font-size:1.1rem; font-weight:700; color:#fff; font-family:'Sora',sans-serif; }
+        .stat-l { font-size:0.6rem; color:rgba(255,255,255,0.5); text-transform:uppercase; }
+        .stat-dot { width:8px; height:8px; border-radius:50%; }
+
+        .subheader {
+            background:var(--white);
+            border-bottom:1px solid var(--border);
+            padding:11px 40px;
+            display:flex; align-items:center; justify-content:space-between;
+        }
+
+        main { max-width:1240px; margin:0 auto; padding:32px 24px; }
+
+        /* --- Form Panels --- */
+        .panel {
+            background:var(--white);
+            border:1px solid var(--border);
+            border-radius:14px;
+            padding:26px 30px;
+            margin-bottom:24px;
+            box-shadow: var(--shadow);
+        }
+
+        .form-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
+        .form-group { display:flex; flex-direction:column; gap:6px; }
+        .form-group.full { grid-column: span 3; }
+        .form-group label { font-size:0.7rem; font-weight:600; color:var(--muted); text-transform:uppercase; }
+        .form-group input {
+            background:var(--bg); border:1.5px solid var(--border);
+            border-radius:8px; padding:10px 13px; font-size:0.9rem;
+        }
+
+        .btn-primary {
+            background:linear-gradient(135deg, var(--blue), var(--blue-lt));
+            border:none; border-radius:9px; padding:12px 28px;
+            color:#fff; font-weight:600; cursor:pointer;
+        }
+
+        /* --- Customer Cards --- */
+        #customerList { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px,1fr)); gap:20px; }
+        
+        .customer-card {
+            background:var(--white); border:1.5px solid var(--border);
+            border-radius:12px; padding:20px; position:relative; overflow:hidden;
+            transition: transform 0.2s;
+        }
+        .card-stripe { position:absolute; top:0; left:0; bottom:0; width:5px; }
+        .stripe-due { background: var(--red); }
+        .stripe-ok { background: var(--green); }
+        .stripe-warn { background: var(--orange); }
+
+        .progress-track { background: var(--bg2); height: 8px; border-radius: 10px; margin: 10px 0; overflow:hidden; }
+        .progress-fill { height: 100%; transition: width 0.4s; }
+
+        /* --- Modals --- */
+        .modal-overlay {
+            display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5);
+            z-index:1000; align-items:center; justify-content:center; padding: 15px;
+        }
+        .modal-overlay.open { display:flex; }
+        .modal { background: #fff; padding: 25px; border-radius: 15px; width: 100%; max-width: 500px; }
+
+        /* --- Responsive Logic --- */
+        @media (max-width: 768px) {
+            header { height: auto; padding: 15px; flex-direction: column; gap: 12px; }
+            .stats-bar { width: 100%; }
+            .stat-pill { flex: 1; justify-content: center; padding: 8px; }
+            
+            .subheader { padding: 10px 20px; flex-direction: column; align-items: flex-start; gap: 5px; }
+            
+            main { padding: 15px 12px; }
+            .form-grid { grid-template-columns: 1fr !important; }
+            .form-group.full { grid-column: span 1; }
+            
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .card-actions { flex-direction: column; }
+            .card-actions button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">M</div>
+        <div class="logo-text">
+            <h1>Mauli Enterprises</h1>
+            <p>Service Manager</p>
+        </div>
+    </div>
+    <div class="stats-bar">
+        <div class="stat-pill"><div class="stat-dot" style="background:#60A5FA"></div><div><div class="stat-n" id="totalCount">0</div><div class="stat-l">Total</div></div></div>
+        <div class="stat-pill"><div class="stat-dot" style="background:#F87171"></div><div><div class="stat-n" id="dueCount">0</div><div class="stat-l">Due</div></div></div>
+    </div>
+</header>
+
+<div class="subheader">
+    <div style="font-size:0.8rem">Dashboard &rsaquo; <b>Records</b></div>
+    <div id="todayDate" style="font-size:0.75rem; color:var(--muted)"></div>
+</div>
+
+<main>
+    <div class="panel">
+        <h3 style="margin-bottom:15px; font-family:'Sora'">Add New Client</h3>
+        <div class="form-grid">
+            <div class="form-group"><label>Name</label><input type="text" id="inp-name" placeholder="Client Name"></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="inp-phone" placeholder="Phone Number"></div>
+            <div class="form-group"><label>Model</label><input type="text" id="inp-model" placeholder="Model/Device"></div>
+            <div class="form-group full"><label>Address</label><input type="text" id="inp-address" placeholder="Full Address"></div>
+            <div class="form-group"><label>Start Date</label><input type="date" id="inp-date"></div>
+        </div>
+        <button class="btn-primary" style="margin-top:20px" onclick="addCustomer()">Save Customer</button>
+    </div>
+
+    <div style="margin-bottom:20px; display:flex; gap:10px" class="toolbar">
+        <input type="text" id="searchInput" placeholder="Search records..." oninput="renderList()" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--border)">
+    </div>
+
+    <div id="customerList"></div>
+</main>
+
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <h3 style="margin-bottom:15px">Edit Client</h3>
+        <div class="form-grid" style="grid-template-columns:1fr">
+            <div class="form-group"><label>Name</label><input type="text" id="edit-name"></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="edit-phone"></div>
+            <div class="form-group"><label>Model</label><input type="text" id="edit-model"></div>
+            <div class="form-group"><label>Date</label><input type="date" id="edit-date"></div>
+        </div>
+        <div style="margin-top:20px; display:flex; gap:10px">
+            <button class="btn-primary" onclick="saveEdit()">Update</button>
+            <button onclick="closeModal()" style="padding:10px; cursor:pointer; background:none; border:none">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let customers = JSON.parse(localStorage.getItem('mauli_data') || '[]');
+    let editingId = null;
+
+    document.getElementById('todayDate').innerText = new Date().toDateString();
+    document.getElementById('inp-date').value = new Date().toISOString().split('T')[0];
+
+    function save() {
+        localStorage.setItem('mauli_data', JSON.stringify(customers));
+        renderList();
+        updateStats();
+    }
+
+    function addCustomer() {
+        const name = document.getElementById('inp-name').value;
+        const phone = document.getElementById('inp-phone').value;
+        const model = document.getElementById('inp-model').value;
+        const address = document.getElementById('inp-address').value;
+        const date = document.getElementById('inp-date').value;
+
+        if(!name || !phone || !date) return alert("Please fill Name, Phone and Date");
+
+        customers.unshift({ id: Date.now(), name, phone, model, address, startDate: date });
+        save();
+        
+        document.getElementById('inp-name').value = '';
+        document.getElementById('inp-phone').value = '';
+    }
+
+    function getMonths(d) {
+        const start = new Date(d), now = new Date();
+        return Math.max(0, (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth()));
+    }
+
+    function renderList() {
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        const container = document.getElementById('customerList');
+        
+        container.innerHTML = customers.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q))
+        .map(c => {
+            const m = getMonths(c.startDate);
+            const cycle = m % 3;
+            const isDue = (m > 0 && cycle === 0);
+            const pct = isDue ? 100 : Math.round((cycle/3)*100);
+            const statusClass = isDue ? 'stripe-due' : (cycle === 2 ? 'stripe-warn' : 'stripe-ok');
+
+            return `
+                <div class="customer-card">
+                    <div class="card-stripe ${statusClass}"></div>
+                    <h4 style="margin-bottom:5px">${c.name}</h4>
+                    <p style="font-size:0.8rem; color:var(--muted)">${c.model} | 📞 ${c.phone}</p>
+                    
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:${pct}%; background:${isDue?'#EF4444':'#10B981'}"></div>
+                    </div>
+                    <p style="font-size:0.7rem; font-weight:bold">${isDue ? '⚠️ SERVICE DUE' : cycle + '/3 Months Progress'}</p>
+                    
+                    <div style="margin-top:15px; display:flex; gap:10px" class="card-actions">
+                        <button onclick="editClient(${c.id})" style="flex:1; padding:6px; cursor:pointer; border:1px solid #ddd; border-radius:5px">Edit</button>
+                        <button onclick="resetTimer(${c.id})" style="flex:1; padding:6px; cursor:pointer; background:#E0F2FE; border:none; border-radius:5px">Service Done</button>
+                        <button onclick="deleteClient(${c.id})" style="padding:6px; color:red; border:none; background:none; cursor:pointer">Delete</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function updateStats() {
+        const due = customers.filter(c => {
+            const m = getMonths(c.startDate);
+            return m > 0 && m % 3 === 0;
+        }).length;
+        document.getElementById('totalCount').innerText = customers.length;
+        document.getElementById('dueCount').innerText = due;
+    }
+
+    function deleteClient(id) {
+        if(confirm('Remove client?')) {
+            customers = customers.filter(c => c.id !== id);
+            save();
+        }
+    }
+
+    function resetTimer(id) {
+        const c = customers.find(x => x.id === id);
+        if(c) {
+            c.startDate = new Date().toISOString().split('T')[0];
+            save();
+        }
+    }
+
+    function editClient(id) {
+        const c = customers.find(x => x.id === id);
+        if(!c) return;
+        editingId = id;
+        document.getElementById('edit-name').value = c.name;
+        document.getElementById('edit-phone').value = c.phone;
+        document.getElementById('edit-model').value = c.model;
+        document.getElementById('edit-date').value = c.startDate;
+        document.getElementById('editModal').classList.add('open');
+    }
+
+    function saveEdit() {
+        const c = customers.find(x => x.id === editingId);
+        if(c) {
+            c.name = document.getElementById('edit-name').value;
+            c.phone = document.getElementById('edit-phone').value;
+            c.model = document.getElementById('edit-model').value;
+            c.startDate = document.getElementById('edit-date').value;
+            save();
+            closeModal();
+        }
+    }
+
+    function closeModal() { document.getElementById('editModal').classList.remove('open'); }
+
+    // Init
+    renderList();
+    updateStats();
+</script>
+
+</body>
+</html>
